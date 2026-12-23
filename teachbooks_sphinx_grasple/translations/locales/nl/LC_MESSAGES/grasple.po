@@ -13,3 +13,9 @@ msgstr "Klik om te tonen/verbergen"
 
 msgid "Grasple exercise"
 msgstr "Graspleopgave"
+
+msgid "New random exercise"
+msgstr "Nieuwe willekeurige opgave"
+
+msgid "The Grasple exercise below is selected randomly from the sections shown below. If you do not want exercises from certain sections, uncheck those sections."
+msgstr "De Grasple-opgave hieronder wordt willekeurig gekozen uit de onderstaande secties. Als je geen opgaven uit bepaalde secties wilt, vink die secties dan uit."

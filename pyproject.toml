@@ -39,7 +39,6 @@ testing = [
     "pypng"
 ]
 rtd = [
-    "sphinx_exercise", 
     "sphinx>=4,<6", 
     "sphinx-book-theme", 
     "myst-nb~=0.17.1"
@@ -60,7 +59,6 @@ all = [
     "matplotlib", 
     "pyqrcode", 
     "pypng", 
-    "sphinx_exercise", 
     "sphinx-book-theme"
 ]
 

@@ -13,6 +13,8 @@ the original project)
 """
 
 from typing import List
+from html import escape
+from urllib.parse import urlsplit, urlunsplit
 from docutils.nodes import Node
 
 from sphinx.util.docutils import SphinxDirective
@@ -21,7 +23,8 @@ from .nodes import (
     grasple_exercise_node,
     grasple_exercise_enumerable_node,
     grasple_exercise_title,
-    grasple_exercise_subtitle
+    grasple_exercise_subtitle,
+    random_grasple_exercise_placeholder,
 )
 from docutils import nodes
 from sphinx.util import logging
@@ -108,10 +111,15 @@ class GraspleExerciseDirective(SphinxGraspleExerciseBaseDirective):
         # Parse options
         description = self.options.get('description', None)
         url = self.options.get('url')
+        if not url:
+            logger.warning(
+                "The grasple directive requires a :url: option",
+                location=(self.env.docname, self.lineno),
+            )
+            return []
         iframe_width = self.options.get('iframe_width', '100%')
         iframe_height = self.options.get('iframe_height', '400px')
         dropdown = 'dropdown' in self.options
-        qr = 'qr' in self.options
         classes = self.options.get('class', '')
         if classes == '':
             self.options['class'] = ['fullscreenable']
@@ -157,13 +165,23 @@ class GraspleExerciseDirective(SphinxGraspleExerciseBaseDirective):
         section = nodes.section(ids=["admonition-content"])
         side_by_side = nodes.container(classes=["side-by-side"])
 
+        # Replace any language query parameter in the url by one based on the document language
+        url_parts = urlsplit(url)
+        query = [
+            param
+            for param in url_parts.query.split("&")
+            if param and not param.startswith("language=")
+        ]
+        lang = self.env.config.language
+        if lang in ['en', 'nl']:
+            query.append(f"language={lang}")
+        url = urlunsplit(url_parts._replace(query="&".join(query)))
+
         # Generate QR Code
         qr_code = pyqrcode.QRCode(url)
         img = qr_code.png_as_base64_str(2)
-        qr_code_container = nodes.container(classes=['qr-code-container'])
-        qr_code_html = f'<img src="data:image/png;base64,{img}" alt={url} />'
+        qr_code_html = f'<img src="data:image/png;base64,{img}" alt="{escape(url)}" />'
         qr_code_node = nodes.raw('',qr_code_html,format='html')
-        qr_code_container += qr_code_node
         side_by_side += qr_code_node
         
         # Add the description
@@ -178,22 +196,11 @@ class GraspleExerciseDirective(SphinxGraspleExerciseBaseDirective):
         section += side_by_side
 
         # Create the iframe HTML code
-        # 1. Remove language query parameter from url
-        url_parts = url.split("?")
-        query = url_parts[1]
-        start = query.find("&language=")
-        if start != -1:
-            next = query.find("&", start + 1)
-            if next != -1:
-                query = query[:start] + query[next:]
-            else:
-                query = query[:start]
-            url = url_parts[0] + query
-        # 2. Add language parameter based on document language
-        lang = self.env.config.language
-        if lang in ['en', 'nl']:
-            url = url + f"&language={lang}"
-        iframe_html = f'<div class="grasplecontainer"><iframe loading="lazy" src="{url}" class="grasple {iframe_class}"></iframe></div>'
+        iframe_html = (
+            f'<div class="grasplecontainer" style="--grasple-width: {escape(iframe_width)}; '
+            f'--grasple-height: {escape(iframe_height)};">'
+            f'<iframe loading="lazy" src="{escape(url)}" class="grasple {escape(iframe_class)}"></iframe></div>'
+        )
         iframe_node = nodes.raw('', iframe_html, format='html')
 
         if dropdown:
@@ -254,6 +261,18 @@ class GraspleExerciseDirective(SphinxGraspleExerciseBaseDirective):
             "type": self.name,
             "docname": self.env.docname,
             "node": node,
+            "url": url,
+            "label": label,
+            "subtitle": self.arguments[0] if self.arguments else None,
+            "description": description,
+            "iframe_width": iframe_width,
+            "iframe_height": iframe_height,
+            "iframeclass": iframe_class,
+            "dropdown": dropdown,
+            "qr": "qr" in self.options,
+            "nonumber": "nonumber" in self.options,
+            "hidden": "hidden" in self.options,
+            "class": self.options.get("class", []),
         }
 
         # TODO: Could tag this as Hidden to prevent the cell showing
@@ -261,5 +280,87 @@ class GraspleExerciseDirective(SphinxGraspleExerciseBaseDirective):
         # https://github.com/executablebooks/sphinx-jupyterbook-latex/blob/8401a27417d8c2dadf0365635bd79d89fdb86550/sphinx_jupyterbook_latex/transforms.py#L108
         if node.get("hidden", bool):
             return []
+
+        return [node]
+
+
+class RandomGraspleExerciseDirective(SphinxDirective):
+    """
+    An admonition showing a random Grasple exercise out of the exercises
+    in the (sub)sections that are referred to by the listed labels.
+    Hidden exercises are skipped.
+
+    .. random-grasple-exercise::
+
+       <label>
+       <label>
+
+    Content
+    -------
+    One label per line: the label of a (sub)section or chapter, as used in
+    the numref role. If a label does not exist, it is tried as a document
+    (as in the doc role). The exercises within these are the candidates.
+    """
+
+    name = "random-grasple-exercise"
+    has_content = True
+    required_arguments = 0
+    optional_arguments = 0
+    option_spec = {}
+
+    def run(self) -> List[Node]:
+        labels = []
+        for line in self.content:
+            label = line.strip()
+            if label and label not in labels:
+                labels.append(label)
+        if not labels:
+            logger.warning(
+                "The random-grasple-exercise directive requires at least one label",
+                location=(self.env.docname, self.lineno),
+            )
+            return []
+
+        # Initialise Registry (if needed)
+        if not hasattr(self.env, "sphinx_grasple_exercise_registry"):
+            self.env.sphinx_grasple_exercise_registry = {}
+
+        # The labels can only be resolved when all documents are read, so the
+        # documents with this directive are re-read when other documents change
+        if not hasattr(self.env, "sphinx_grasple_random_docs"):
+            self.env.sphinx_grasple_random_docs = set()
+        self.env.sphinx_grasple_random_docs.add(self.env.docname)
+
+        serial_number = self.env.new_serialno()
+        label = f"{self.env.docname}-random-grasple-exercise-{serial_number}"
+        title_text = f"{translate('Grasple exercise')}"
+
+        title = grasple_exercise_title()
+        title += nodes.Text(title_text)
+
+        placeholder = random_grasple_exercise_placeholder(labels=labels)
+        placeholder.source, placeholder.line = self.state_machine.get_source_and_line(
+            self.lineno
+        )
+        section = nodes.section(ids=["admonition-content"])
+        section += placeholder
+
+        node = grasple_exercise_node()
+        node += title
+        node += section
+        node["classes"].extend(
+            ["grasple", "grasple-random-exercise", "fullscreenable"]
+        )
+        node["ids"].append(label)
+        node["label"] = label
+        node["docname"] = self.env.docname
+        node["title"] = title_text
+        node["type"] = self.name
+        node["hidden"] = False
+        node["serial_number"] = serial_number
+        node.document = self.state.document
+
+        self.options["name"] = label
+        self.add_name(node)
 
         return [node]

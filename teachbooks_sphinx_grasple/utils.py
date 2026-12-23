@@ -3,7 +3,7 @@
 from sphinx.writers.latex import LaTeXTranslator
 
 
-def find_parent(env, node, parent_tag):
+def find_parent(env, node):
     """Find the nearest parent node with the given tagname."""
 
     while True:
@@ -24,7 +24,7 @@ def get_node_number(self, node, typ) -> str:
 
     ids = node.attributes.get("ids", [])[0]
     if isinstance(self, LaTeXTranslator):
-        docname = find_parent(self.builder.env, node, "section")
+        docname = find_parent(self.builder.env, node)
     else:
         docname = node.attributes.get("docname", "")
         # Latex does not have builder.fignumbers

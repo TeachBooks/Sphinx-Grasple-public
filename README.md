@@ -53,9 +53,21 @@ In the PDF this leads to:
 ![example pdf](examplepdf.png)
 
 
+The usage and options of the directive are documented in the [syntax guide](docs/source/syntax.md). The most important options are:
+
+- `url` (required): the Grasple embed URL of the exercise
+- `label`: identifier to reference the exercise with `{ref}` and `{numref}`
+- `description`: text shown next to the exercise
+- `dropdown`: wrap the exercise in a collapsible element
+- `iframe_width`, `iframe_height`: size of the exercise (with unit, default `100%` and `400px`)
+- `iframeclass`, `class`: CSS classes for the `iframe` and the admonition
+- `nonumber`, `hidden`: turn off numbering or remove the exercise from the output
+
+The `random-grasple-exercise` directive shows a random Grasple exercise from the (sub)sections referred to by the labels in its content (one label per line, as in `{numref}`), with checkboxes to select the sections and a button to pick another one.
+
 ## Important Note
 
-The tests provided are still the original ones from sphinx-exercise and have not (yet) been adapted.
+This package has no automated tests yet.
 
 ## Contribute
 This tool's repository is stored on [GitHub](https://github.com/TeachBooks/Sphinx-Grasple-public). The `README.md` of the branch `manual_docs` is also part of the [TeachBooks manual](https://teachbooks.io/manual/external/Sphinx-Grasple-public/README.html) as a submodule. If you'd like to contribute, you can create a fork and open a pull request on the [GitHub repository](https://github.com/TeachBooks/Sphinx-Grasple-public). To update the `README.md` shown in the TeachBooks manual, create a fork and open a merge request for the [GitHub repository of the manual](https://github.com/TeachBooks/manual). If you intent to clone the manual including its submodules, clone using: `git clone --recurse-submodulesgit@github.com:TeachBooks/manual.git`.

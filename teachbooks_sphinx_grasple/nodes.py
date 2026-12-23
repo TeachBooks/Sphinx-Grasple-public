@@ -27,16 +27,11 @@ translate = get_translation(MESSAGE_CATALOG_NAME)
 
 
 class grasple_exercise_node(docutil_nodes.Admonition, docutil_nodes.Element):
-    gated = False
+    pass
 
 
 class grasple_exercise_enumerable_node(docutil_nodes.Admonition, docutil_nodes.Element):
-    gated = False
     resolved_title = False
-
-
-class grasple_exercise_end_node(docutil_nodes.Admonition, docutil_nodes.Element):
-    pass
 
 
 class grasple_exercise_title(docutil_nodes.title):
@@ -50,6 +45,10 @@ class grasple_exercise_title(docutil_nodes.title):
 
 class grasple_exercise_subtitle(docutil_nodes.subtitle):
     pass
+
+
+class random_grasple_exercise_placeholder(docutil_nodes.General, docutil_nodes.Element):
+    """Replaced in post_transforms, when all Grasple exercises are known"""
 
 
 class grasple_exercise_latex_number_reference(sphinx_nodes.number_reference):
