@@ -43,7 +43,18 @@ sphinx components.
 The `post_transforms` run in the following order:
 
 1. UpdateReferencesToGraspleEnumerated (priority = 5, before `pending_xref` are resolved)
-2. ResolveTitlesInGraspleExercises (priority = 20)
+2. ResolveRandomGraspleExercises (priority = 5, before the references are resolved)
+3. ResolveTitlesInGraspleExercises (priority = 20)
+
+`ResolveRandomGraspleExercises` replaces the placeholder node of the `random-grasple-exercise` directive by an
+introduction, a list of the sections (checkbox and `numref` link, created here, hence the early priority) and the
+list of candidate exercises, taken from the registry (see below). This cannot be done while parsing, as
+the registry is only complete after all documents are read. The labels of the directive are resolved with the
+`std` domain labels to a document and id. The exercises are those whose `section_ids` (the ids of the sections
+containing the exercise, stored in the registry in `doctree-read`) contain that id, so labels that do not refer to
+a section are not accepted. Documents with this directive are kept in
+`env.sphinx_grasple_random_docs` and are re-read (`env-get-outdated`) when any document is added, changed or removed.
+The random choice, among the sections that are selected, is made in the browser (`grasple-exercise.js`).
 
 Any `:ref:` made to an enumerated exercise node is converted into a `numref`
 reference prior to `pending_xref` objects being resolved by `sphinx`.
@@ -79,6 +90,7 @@ self.env.sphinx_grasple_exercise_registry[label] = {
     "nonumber": nonumber,
     "hidden": hidden,
     "class": classes,
+    "section_ids": section_ids,  # added in doctree-read
 }
 ```
 

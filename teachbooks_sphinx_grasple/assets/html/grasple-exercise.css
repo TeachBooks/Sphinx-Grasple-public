@@ -75,6 +75,73 @@ details.dropdown summary::marker {
   div.grasple.admonition section iframe {
     display: none;
   }
+
+  div.grasple-random-exercise {
+    display: none;
+  }
+}
+
+/* Random Grasple exercise */
+.grasple-random-sections {
+  list-style: none;
+  padding-left: 0;
+}
+
+.grasple-random-sections li p {
+  margin: 0;
+}
+
+.grasple-random-sections input {
+  margin-right: 0.5rem;
+}
+
+.grasple-random-flat > summary {
+  display: none;
+}
+
+/* Same design as the buttons of the TeachBooks questions (teachbooks_questions.css) */
+:root {
+  --grasple-btn-bg: var(--question-yellow, #f7e9c4);
+  --grasple-btn-bg-hover: var(--question-yellow-hover, #e6d7b0);
+  --grasple-btn-border: var(--question-gray-border, #d0d0d0);
+  --grasple-btn-border-hover: var(--question-white-border, #c6c6c6);
+  --grasple-btn-color: inherit;
+}
+
+html[data-theme="dark"] {
+  --grasple-btn-bg: var(--question-yellow, #d6b55a);
+  --grasple-btn-bg-hover: var(--question-yellow-hover, #eac96e);
+  --grasple-btn-border: var(--question-gray-border, #555555);
+  --grasple-btn-border-hover: var(--question-white-border, #777777);
+  --grasple-btn-color: rgb(34, 40, 50);
+}
+
+.grasple-random-btn {
+  display: block;
+  margin: 0.5rem 0 0 auto;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: var(--grasple-btn-color);
+  cursor: pointer;
+  border: 2px solid var(--grasple-btn-border);
+  border-radius: 0.6rem;
+  background-color: var(--grasple-btn-bg);
+  box-shadow: 0 0.125rem 0.25rem var(--sd-color-shadow, rgba(0, 0, 0, 0.15));
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
+}
+
+.grasple-random-btn:hover {
+  background: var(--grasple-btn-bg-hover);
+  border-color: var(--grasple-btn-border-hover);
+  transform: translateY(-2px);
+}
+
+.grasple-random-btn[hidden] {
+  display: none;
 }
 
 /* Show the dropdown by default */

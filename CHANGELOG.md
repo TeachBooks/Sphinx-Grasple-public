@@ -5,6 +5,7 @@
 ### Improved 👌
 
 - All options of the `grasple` directive are stored in `env.sphinx_grasple_exercise_registry`.
+- New `random-grasple-exercise` directive that shows a random (non-hidden) Grasple exercise out of the (sub)sections referred to by the listed labels, with checkboxes to select the sections and a button to pick another one.
 - `:iframe_width:` and `:iframe_height:` now set the size of the embedded exercise.
 
 ### Fixes 🐛

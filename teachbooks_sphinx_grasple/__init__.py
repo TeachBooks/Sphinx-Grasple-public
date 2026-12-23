@@ -12,18 +12,20 @@ see AUTHORS in the original project (Copyright 2020-2021 by Executable Books).
 
 import os
 from pathlib import Path
-from typing import Any, Dict, Set, Union, cast
+from typing import Any, Dict, List, Set, Union, cast
 from sphinx.config import Config
 from sphinx.application import Sphinx
 from sphinx.environment import BuildEnvironment
 from sphinx.domains.std import StandardDomain
 from docutils.nodes import Node
+from docutils import nodes as docutil_nodes
 from sphinx.util import logging
 from sphinx.util.fileutil import copy_asset
 from sphinx.locale import get_translation
 
 from .directive import (
     GraspleExerciseDirective,
+    RandomGraspleExerciseDirective,
 )
 
 from .nodes import (
@@ -36,6 +38,7 @@ from .nodes import (
     is_extension_node,
     grasple_exercise_title,
     grasple_exercise_subtitle,
+    random_grasple_exercise_placeholder,
     grasple_exercise_latex_number_reference,
     visit_grasple_exercise_latex_number_reference,
     depart_grasple_exercise_latex_number_reference,
@@ -43,6 +46,7 @@ from .nodes import (
 
 from .post_transforms import (
     ResolveTitlesInGraspleExercises,
+    ResolveRandomGraspleExercises,
     UpdateReferencesToGraspleEnumerated,
 )
 
@@ -86,6 +90,36 @@ def merge_exercises(
             **other.sphinx_grasple_exercise_registry,
         }
 
+    if hasattr(other, "sphinx_grasple_random_docs"):
+        if not hasattr(env, "sphinx_grasple_random_docs"):
+            env.sphinx_grasple_random_docs = set()
+        env.sphinx_grasple_random_docs |= other.sphinx_grasple_random_docs
+
+
+def purge_random_docs(app: Sphinx, env: BuildEnvironment, docname: str) -> None:
+    """Forget that a document contains a random-grasple-exercise directive"""
+
+    if hasattr(env, "sphinx_grasple_random_docs"):
+        env.sphinx_grasple_random_docs.discard(docname)
+
+
+def outdated_random_docs(
+    app: Sphinx,
+    env: BuildEnvironment,
+    added: Set[str],
+    changed: Set[str],
+    removed: Set[str],
+) -> List[str]:
+    """
+    The exercises of a random-grasple-exercise directive are collected from
+    other documents, so re-read the documents with such a directive whenever
+    any document is added, changed or removed.
+    """
+
+    if not (added or changed or removed):
+        return []
+    return sorted(getattr(env, "sphinx_grasple_random_docs", set()))
+
 
 def init_numfig(app: Sphinx, config: Config) -> None:
     """Initialize numfig"""
@@ -125,6 +159,7 @@ def doctree_read(app: Sphinx, document: Node) -> None:
     """
 
     domain = cast(StandardDomain, app.env.get_domain("std"))
+    registry = getattr(app.env, "sphinx_grasple_exercise_registry", {})
 
     # Traverse sphinx-exercise nodes
     for node in document.traverse():
@@ -136,11 +171,25 @@ def doctree_read(app: Sphinx, document: Node) -> None:
             domain.anonlabels[name] = docname, label
             domain.labels[name] = docname, label, section_name
 
+            # Ids of the sections containing the exercise, used to find the
+            # exercises within a labelled section
+            entry = registry.get(node.get("label"))
+            if entry is not None:
+                ids = []
+                parent = node.parent
+                while parent is not None:
+                    if isinstance(parent, docutil_nodes.section):
+                        ids.extend(parent.get("ids", []))
+                    parent = parent.parent
+                entry["section_ids"] = ids
+
 
 def setup(app: Sphinx) -> Dict[str, Any]:
 
     app.connect("config-inited", init_numfig)  # event order - 1
     app.connect("env-purge-doc", purge_grasple_exercises)  # event order - 5 per file
+    app.connect("env-purge-doc", purge_random_docs)
+    app.connect("env-get-outdated", outdated_random_docs)  # event order - 4
     app.connect("doctree-read", doctree_read)  # event order - 8
     app.connect("env-merge-info", merge_exercises)  # event order - 9
     app.connect("build-finished", copy_asset_files)  # event order - 16
@@ -165,6 +214,7 @@ def setup(app: Sphinx) -> Dict[str, Any]:
     # as they are resolved in post_transforms to docutil and sphinx nodes
     app.add_node(grasple_exercise_title)
     app.add_node(grasple_exercise_subtitle)
+    app.add_node(random_grasple_exercise_placeholder)
 
     app.add_node(
         grasple_exercise_latex_number_reference,
@@ -175,8 +225,10 @@ def setup(app: Sphinx) -> Dict[str, Any]:
     )
 
     app.add_directive("grasple", GraspleExerciseDirective)
+    app.add_directive("random-grasple-exercise", RandomGraspleExerciseDirective)
 
     app.add_post_transform(UpdateReferencesToGraspleEnumerated)
+    app.add_post_transform(ResolveRandomGraspleExercises)
     app.add_post_transform(ResolveTitlesInGraspleExercises)
 
     app.add_css_file("grasple-exercise.css")

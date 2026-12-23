@@ -214,3 +214,70 @@ document.addEventListener("DOMContentLoaded", () => {
   updateFullscreenButtons();
 
 });
+
+// Random Grasple exercise: show a random exercise and pick a new one on demand
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".grasple-random").forEach(container => {
+    let exercises = [];
+    try {
+      exercises = JSON.parse(container.dataset.graspleExercises || "[]");
+    } catch (_) {
+      return;
+    }
+    const details = container.querySelector("details");
+    const holder = container.querySelector("details .grasplecontainer");
+    const admonition = container.closest(".admonition");
+    if (!exercises.length || !details || !holder) return;
+
+    const iframe = document.createElement("iframe");
+    iframe.loading = "lazy";
+    holder.appendChild(iframe);
+
+    let current = -1;
+    let appliedClasses = [];
+
+    // Checkboxes of the sections (in the admonition, above the exercise)
+    const boxes = admonition
+      ? Array.from(admonition.querySelectorAll("input.grasple-random-section"))
+      : [];
+    boxes.forEach(box => {
+      box.addEventListener("change", () => {
+        // Keep at least one section selected
+        if (!boxes.some(b => b.checked)) box.checked = true;
+      });
+    });
+    const isSelected = exercise =>
+      !boxes.length || exercise.sections.some(index => boxes[index] && boxes[index].checked);
+
+    const showRandom = () => {
+      let candidates = exercises.map((_, index) => index).filter(index => isSelected(exercises[index]));
+      if (candidates.length > 1) candidates = candidates.filter(index => index !== current);
+      if (!candidates.length) return;
+      current = candidates[Math.floor(Math.random() * candidates.length)];
+      const exercise = exercises[current];
+
+      // Transfer the styling of the original exercise
+      iframe.className = `grasple ${exercise.iframeclass}`.trim();
+      holder.style.setProperty("--grasple-width", exercise.width);
+      holder.style.setProperty("--grasple-height", exercise.height);
+      if (admonition) {
+        admonition.classList.remove(...appliedClasses);
+        appliedClasses = exercise.class.filter(c => c && !admonition.classList.contains(c));
+        admonition.classList.add(...appliedClasses);
+      }
+      // Without dropdown the summary is hidden; the exercise is always shown open by default
+      details.classList.toggle("grasple-random-flat", !exercise.dropdown);
+      details.open = true;
+      details.hidden = false;
+
+      iframe.src = exercise.url;
+    };
+
+    showRandom();
+    const btn = container.querySelector(".grasple-random-btn");
+    if (btn) {
+      btn.hidden = false;
+      btn.addEventListener("click", showRandom);
+    }
+  });
+});

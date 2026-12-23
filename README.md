@@ -63,6 +63,8 @@ The usage and options of the directive are documented in the [syntax guide](docs
 - `iframeclass`, `class`: CSS classes for the `iframe` and the admonition
 - `nonumber`, `hidden`: turn off numbering or remove the exercise from the output
 
+The `random-grasple-exercise` directive shows a random Grasple exercise from the (sub)sections referred to by the labels in its content (one label per line, as in `{numref}`), with checkboxes to select the sections and a button to pick another one.
+
 ## Important Note
 
 This package has no automated tests yet.

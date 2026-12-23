@@ -47,6 +47,10 @@ class grasple_exercise_subtitle(docutil_nodes.subtitle):
     pass
 
 
+class random_grasple_exercise_placeholder(docutil_nodes.General, docutil_nodes.Element):
+    """Replaced in post_transforms, when all Grasple exercises are known"""
+
+
 class grasple_exercise_latex_number_reference(sphinx_nodes.number_reference):
     pass
 

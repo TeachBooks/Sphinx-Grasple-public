@@ -68,6 +68,29 @@ You can refer to an exercise using the `{ref}` role like ```{ref}`my-grasple-exe
 
 `numref` also supports the placeholders `{number}` and `{name}` for more customized titles, e.g. ```{numref}`My custom {number} title <my-grasple-exercise>` ```.
 
+## Random Grasple Directive
+
+The `random-grasple-exercise` directive shows a randomly chosen Grasple exercise out of a selection, in an admonition styled like a (non-numbered) Grasple exercise. It has no options. Its content lists the labels of the (sub)sections or chapters to pick from, one per line. These are the same labels that can be used in the `{numref}` role:
+
+````md
+(exercises-vectors)=
+# Vectors
+
+...
+
+```{random-grasple-exercise}
+exercises-vectors
+exercises-matrices
+```
+````
+
+- The labels must refer to (sub)sections or chapters: a label in front of a page title gives all exercises on that page, a label in front of a section only those in that section (including its subsections). If a label does not exist, it is tried as a document, like in the `{doc}` role (relative to the current document, or absolute with a leading `/`), which gives all exercises in that document. Labels of other things (such as an exercise or a figure), unknown labels and documents, and sections or documents without (non-hidden) exercises give a warning and are ignored. Labels are not case sensitive.
+- Above the exercise, the admonition shows a list of the sections with a checkbox and a link to each section. All sections are selected by default. The button only picks an exercise from the selected sections (at least one section stays selected). Changing the selection does not change the exercise that is shown. Sections that are numbered are linked with `{numref}` (number and title), unnumbered sections with `{ref}` (title only) and documents with `{doc}` (title only).
+- Exercises with the `hidden` option are skipped. The description of an exercise is not shown. The styling of the shown exercise is taken over from the original (`iframeclass`, `class`, `iframe_width`, `iframe_height` and `dropdown`), so it looks the same as the original exercise, e.g. in dark mode. With `dropdown` the toggle is shown, but the random exercise is always open by default.
+- The exercise is chosen in the browser each time the page is loaded. A button next to the exercise picks another random exercise (never the one already shown).
+- Unknown labels give a warning. If no exercise is found at all, the admonition is not shown.
+- The admonition is not included in print output and in LaTeX builds. Without JavaScript the first exercise is shown.
+
 ## Print output
 
 When the HTML page is printed (for example to PDF), the `iframe` is not shown. Instead, the QR code of the exercise is displayed next to the description, which leads to the source link of the `iframe`. The `iframe` and QR code are raw HTML, so they are not included in LaTeX builds.
