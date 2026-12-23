@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Version 1.4.0
 
 ### Improved 👌
 
@@ -24,3 +24,5 @@
 This package is a fork of [sphinx-exercise](https://github.com/executablebooks/sphinx-exercise).
 See its [changelog](https://github.com/executablebooks/sphinx-exercise/blob/master/CHANGELOG.md)
 for the history of the original code.
+
+No changelog has been recorded for previous versions of this package.
