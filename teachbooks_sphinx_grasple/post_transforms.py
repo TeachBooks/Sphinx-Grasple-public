@@ -1,38 +1,14 @@
 import sphinx.addnodes as sphinx_nodes
 from sphinx.transforms.post_transforms import SphinxPostTransform
-from sphinx.util import logging
-from sphinx.builders.latex import LaTeXBuilder
 from docutils import nodes as docutil_nodes
 
-from .utils import get_node_number, find_parent
+from .utils import get_node_number
 from .nodes import (
     grasple_exercise_enumerable_node,
     grasple_exercise_title,
     grasple_exercise_subtitle,
     is_exercise_node,
-    grasple_exercise_latex_number_reference,
 )
-
-logger = logging.getLogger(__name__)
-
-
-def build_reference_node(app, target_node):
-    """
-    Builds a docutil.nodes.reference object
-    to a given target_node.
-    """
-    refuri = app.builder.get_relative_uri(
-        app.env.docname, target_node.get("docname", "")
-    )
-    refuri += "#" + target_node.get("label")
-    reference = docutil_nodes.reference(
-        "",
-        "",
-        internal=True,
-        refuri=refuri,
-        anchorname="",
-    )
-    return reference
 
 
 class UpdateReferencesToGraspleEnumerated(SphinxPostTransform):

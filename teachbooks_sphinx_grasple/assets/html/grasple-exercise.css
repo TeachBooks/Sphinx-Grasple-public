@@ -21,9 +21,13 @@ iframe.grasple {
 
 div.grasplecontainer {
   --scale-factor: 0.7;
-  width : 100%;
-  height : 400px;
+  width : var(--grasple-width, 100%);
+  height : var(--grasple-height, 400px);
   overflow: hidden;
+}
+
+.admonition.fullscreenable.fullscreen div.grasplecontainer {
+  width: 100%;
 }
 
 div.grasple-exercise {

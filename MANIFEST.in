@@ -7,10 +7,10 @@ include LICENSE
 include MANIFEST.in
 include README.md
 
-recursive-include src *.js
-recursive-include src *.css
+recursive-include teachbooks_sphinx_grasple *.js
+recursive-include teachbooks_sphinx_grasple *.css
 
-recursive-include src *.json
-recursive-include src *.mo
-recursive-include src *.po
-recursive-include src *.py
+recursive-include teachbooks_sphinx_grasple *.json
+recursive-include teachbooks_sphinx_grasple *.mo
+recursive-include teachbooks_sphinx_grasple *.po
+recursive-include teachbooks_sphinx_grasple *.py

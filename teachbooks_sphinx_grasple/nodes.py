@@ -27,16 +27,11 @@ translate = get_translation(MESSAGE_CATALOG_NAME)
 
 
 class grasple_exercise_node(docutil_nodes.Admonition, docutil_nodes.Element):
-    gated = False
+    pass
 
 
 class grasple_exercise_enumerable_node(docutil_nodes.Admonition, docutil_nodes.Element):
-    gated = False
     resolved_title = False
-
-
-class grasple_exercise_end_node(docutil_nodes.Admonition, docutil_nodes.Element):
-    pass
 
 
 class grasple_exercise_title(docutil_nodes.title):

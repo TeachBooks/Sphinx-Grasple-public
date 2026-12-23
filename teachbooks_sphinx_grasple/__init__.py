@@ -33,7 +33,6 @@ from .nodes import (
     depart_grasple_exercise_node,
     visit_grasple_exercise_enumerable_node,
     depart_grasple_exercise_enumerable_node,
-    grasple_exercise_end_node,
     is_extension_node,
     grasple_exercise_title,
     grasple_exercise_subtitle,
@@ -78,11 +77,11 @@ def merge_exercises(
     """Merge sphinx_grasple_exercise_registry"""
 
     if not hasattr(env, "sphinx_grasple_exercise_registry"):
-        env.sphinx_exercise_registry = {}
+        env.sphinx_grasple_exercise_registry = {}
 
     # Merge env stored data
     if hasattr(other, "sphinx_grasple_exercise_registry"):
-        env.sphinx_exercise_registry = {
+        env.sphinx_grasple_exercise_registry = {
             **env.sphinx_grasple_exercise_registry,
             **other.sphinx_grasple_exercise_registry,
         }
@@ -164,7 +163,6 @@ def setup(app: Sphinx) -> Dict[str, Any]:
 
     # Internal Title Nodes that don't need visit_ and depart_ methods
     # as they are resolved in post_transforms to docutil and sphinx nodes
-    app.add_node(grasple_exercise_end_node)
     app.add_node(grasple_exercise_title)
     app.add_node(grasple_exercise_subtitle)
 

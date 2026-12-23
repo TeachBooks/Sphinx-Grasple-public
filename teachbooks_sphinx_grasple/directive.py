@@ -13,6 +13,8 @@ the original project)
 """
 
 from typing import List
+from html import escape
+from urllib.parse import urlsplit, urlunsplit
 from docutils.nodes import Node
 
 from sphinx.util.docutils import SphinxDirective
@@ -108,10 +110,15 @@ class GraspleExerciseDirective(SphinxGraspleExerciseBaseDirective):
         # Parse options
         description = self.options.get('description', None)
         url = self.options.get('url')
+        if not url:
+            logger.warning(
+                "The grasple directive requires a :url: option",
+                location=self.state_machine.get_source_and_line(self.lineno),
+            )
+            return []
         iframe_width = self.options.get('iframe_width', '100%')
         iframe_height = self.options.get('iframe_height', '400px')
         dropdown = 'dropdown' in self.options
-        qr = 'qr' in self.options
         classes = self.options.get('class', '')
         if classes == '':
             self.options['class'] = ['fullscreenable']
@@ -157,13 +164,23 @@ class GraspleExerciseDirective(SphinxGraspleExerciseBaseDirective):
         section = nodes.section(ids=["admonition-content"])
         side_by_side = nodes.container(classes=["side-by-side"])
 
+        # Replace any language query parameter in the url by one based on the document language
+        url_parts = urlsplit(url)
+        query = [
+            param
+            for param in url_parts.query.split("&")
+            if param and not param.startswith("language=")
+        ]
+        lang = self.env.config.language
+        if lang in ['en', 'nl']:
+            query.append(f"language={lang}")
+        url = urlunsplit(url_parts._replace(query="&".join(query)))
+
         # Generate QR Code
         qr_code = pyqrcode.QRCode(url)
         img = qr_code.png_as_base64_str(2)
-        qr_code_container = nodes.container(classes=['qr-code-container'])
-        qr_code_html = f'<img src="data:image/png;base64,{img}" alt={url} />'
+        qr_code_html = f'<img src="data:image/png;base64,{img}" alt="{escape(url)}" />'
         qr_code_node = nodes.raw('',qr_code_html,format='html')
-        qr_code_container += qr_code_node
         side_by_side += qr_code_node
         
         # Add the description
@@ -178,22 +195,11 @@ class GraspleExerciseDirective(SphinxGraspleExerciseBaseDirective):
         section += side_by_side
 
         # Create the iframe HTML code
-        # 1. Remove language query parameter from url
-        url_parts = url.split("?")
-        query = url_parts[1]
-        start = query.find("&language=")
-        if start != -1:
-            next = query.find("&", start + 1)
-            if next != -1:
-                query = query[:start] + query[next:]
-            else:
-                query = query[:start]
-            url = url_parts[0] + query
-        # 2. Add language parameter based on document language
-        lang = self.env.config.language
-        if lang in ['en', 'nl']:
-            url = url + f"&language={lang}"
-        iframe_html = f'<div class="grasplecontainer"><iframe loading="lazy" src="{url}" class="grasple {iframe_class}"></iframe></div>'
+        iframe_html = (
+            f'<div class="grasplecontainer" style="--grasple-width: {escape(iframe_width)}; '
+            f'--grasple-height: {escape(iframe_height)};">'
+            f'<iframe loading="lazy" src="{escape(url)}" class="grasple {escape(iframe_class)}"></iframe></div>'
+        )
         iframe_node = nodes.raw('', iframe_html, format='html')
 
         if dropdown:
@@ -254,6 +260,18 @@ class GraspleExerciseDirective(SphinxGraspleExerciseBaseDirective):
             "type": self.name,
             "docname": self.env.docname,
             "node": node,
+            "url": url,
+            "label": label,
+            "subtitle": self.arguments[0] if self.arguments else None,
+            "description": description,
+            "iframe_width": iframe_width,
+            "iframe_height": iframe_height,
+            "iframeclass": iframe_class,
+            "dropdown": dropdown,
+            "qr": "qr" in self.options,
+            "nonumber": "nonumber" in self.options,
+            "hidden": "hidden" in self.options,
+            "class": self.options.get("class", []),
         }
 
         # TODO: Could tag this as Hidden to prevent the cell showing

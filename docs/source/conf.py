@@ -1,8 +1,8 @@
 # -- Project information -----------------------------------------------------
 
-project = "sphinx-exercise"
-copyright = "2020-2021, Exectuable Book Developers"
-author = "Executable Book Developers"
+project = "teachbooks-sphinx-grasple"
+copyright = "2020-2021, Executable Book Developers; Daniel Balagué Guardia; TeachBooks"
+author = "Daniel Balagué Guardia, TeachBooks"
 master_doc = "index"
 
 
@@ -11,7 +11,7 @@ master_doc = "index"
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named "sphinx.ext.*") or your custom
 # ones.
-extensions = ["sphinx_exercise", "myst_nb"]
+extensions = ["teachbooks_sphinx_grasple", "myst_nb"]
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
@@ -38,7 +38,7 @@ html_theme = "sphinx_book_theme"
 
 html_theme_options = {
     "path_to_docs": "docs",
-    "repository_url": "https://github.com/executablebooks/sphinx-exercise",
+    "repository_url": "https://github.com/TeachBooks/Sphinx-Grasple-public",
     "use_edit_page_button": True,
     "use_issues_button": True,
     "use_repository_button": True,

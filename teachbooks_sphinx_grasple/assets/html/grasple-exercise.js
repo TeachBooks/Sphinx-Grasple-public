@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!admon.classList.contains("fullscreen")) return;
         admon.classList.remove("fullscreen");
         const grasple = details ? details.querySelector(".grasplecontainer") : null;
-        if (grasple) grasple.style.height = `400px`;
+        if (grasple) grasple.style.height = "";
         if (headerBtn) headerBtn.innerHTML = '<i class="fas fa-maximize"></i>';
         if (bg) bg.classList.remove("active");
       };
